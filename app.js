@@ -143,7 +143,7 @@ const I18N = {
     admin_refresh: 'Обнови', admin_refreshed: 'Обновено', admin_export: 'Свали списъка (CSV)', admin_err_title: 'Няма достъп до данните',
     admin_err: 'Или не си администратор, или базата още не е обновена (пусни supabase/schema.sql и make-admin.sql).',
     admin_privacy_note: 'Имейлите се виждат само от теб като администратор и никога от другите потребители.',
-    tab_chat: 'Общност', social_title: 'Общност', social_sub: 'Чат, приятели и покани', soc_chat: 'Чат', soc_friends: 'Приятели', soc_invite: 'Покани', invite_stat_sent: 'изпратени покани', invite_stat_joined: 'присъединили се', chat_title: 'Съобщения', chat_sub: 'Чат с приятели', chat_new: 'Ново', chat_empty: 'Още няма разговори',
+    chat_login: 'Влез в профила си, за да ползваш „Общност“ — чат, приятели и покани.', tab_chat: 'Общност', social_title: 'Общност', social_sub: 'Чат, приятели и покани', soc_chat: 'Чат', soc_friends: 'Приятели', soc_invite: 'Покани', invite_stat_sent: 'изпратени покани', invite_stat_joined: 'присъединили се', chat_title: 'Съобщения', chat_sub: 'Чат с приятели', chat_new: 'Ново', chat_empty: 'Още няма разговори',
     chat_empty_sub: 'Добави приятели и им пиши — можеш да тагваш рецепти в съобщенията.', chat_you: 'Ти', chat_someone: 'Някой',
     chat_recipe_missing: 'Рецептата не е достъпна за теб', chat_recipe_default: 'Виж тази рецепта', chat_back: 'Назад', chat_tag: 'Тагни рецепта',
     chat_ph: 'Напиши съобщение…', chat_send: 'Изпрати', chat_say_hi: 'Поздрави приятеля си 👋', chat_pick_recipe: 'Избери рецепта',
@@ -291,7 +291,7 @@ const I18N = {
     admin_refresh: 'Refresh', admin_refreshed: 'Refreshed', admin_export: 'Download list (CSV)', admin_err_title: 'No access to the data',
     admin_err: 'Either you are not an admin or the database is not updated yet (run supabase/schema.sql and make-admin.sql).',
     admin_privacy_note: 'Emails are visible only to you as the admin and never to other users.',
-    tab_chat: 'Social', social_title: 'Social', social_sub: 'Chat, friends and invites', soc_chat: 'Chat', soc_friends: 'Friends', soc_invite: 'Invite', invite_stat_sent: 'invites sent', invite_stat_joined: 'joined', chat_title: 'Messages', chat_sub: 'Chat with friends', chat_new: 'New', chat_empty: 'No conversations yet',
+    chat_login: 'Sign in to use Social — chat, friends and invites.', tab_chat: 'Social', social_title: 'Social', social_sub: 'Chat, friends and invites', soc_chat: 'Chat', soc_friends: 'Friends', soc_invite: 'Invite', invite_stat_sent: 'invites sent', invite_stat_joined: 'joined', chat_title: 'Messages', chat_sub: 'Chat with friends', chat_new: 'New', chat_empty: 'No conversations yet',
     chat_empty_sub: 'Add friends and write to them — you can tag recipes in your messages.', chat_you: 'You', chat_someone: 'Someone',
     chat_recipe_missing: 'This recipe is not available to you', chat_recipe_default: 'Look at this recipe', chat_back: 'Back', chat_tag: 'Tag a recipe',
     chat_ph: 'Write a message…', chat_send: 'Send', chat_say_hi: 'Say hi to your friend 👋', chat_pick_recipe: 'Pick a recipe',
@@ -808,6 +808,7 @@ const brandHTML = () => `<div class="brand" data-action="go-home" role="button" 
 /* ---------------- Tabs ---------------- */
 function renderTab() {
   const root = $('#tabs-root');
+  if (state.tab === 'chat' && auth.mode !== 'user') state.tab = 'home';   // e.g. after signing out on the Social tab
   document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
   if (state.tab === 'home') root.innerHTML = homeView();
   else if (state.tab === 'categories') root.innerHTML = categoriesView();
@@ -2082,6 +2083,8 @@ function bindEvents() {
 
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
+      // Social is shown to everyone; it needs an account, so guests are asked to sign in
+      if (tabBtn.dataset.tab === 'chat' && auth.mode !== 'user') { toast(t('chat_login')); promptLogin(); return; }
       while (state.pages.length) popPage();
       if (state.tab === tabBtn.dataset.tab) window.scrollTo({ top: 0, behavior: 'smooth' });
       const changed = state.tab !== tabBtn.dataset.tab;

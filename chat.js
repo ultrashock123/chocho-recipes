@@ -14,8 +14,6 @@ function renderChatBadge() {
   chat.unread = Object.values(chat.threads).reduce((n, list) => n + list.filter(isUnread).length, 0);
   const b = document.getElementById('chat-badge');
   if (b) { b.textContent = chat.unread > 99 ? '99+' : String(chat.unread); b.classList.toggle('hidden', !chat.unread); }
-  const tab = document.querySelector('.tab[data-tab="chat"]');
-  if (tab) tab.classList.toggle('hidden', auth.mode !== 'user');
   try { if (navigator.setAppBadge) { if (chat.unread) navigator.setAppBadge(chat.unread); else navigator.clearAppBadge(); } } catch (e) {}
 }
 
