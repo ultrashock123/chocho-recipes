@@ -1,7 +1,7 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.29.0';
 const APP_BUILT = '26.10.2026 16:38';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
@@ -114,6 +114,7 @@ const I18N = {
     send_user: 'Изпрати',
     add_paste: '📋 Постави текст (безплатно, без AI)', paste_title: 'Постави рецепта', paste_from_clip: 'Постави от клипборда', paste_go: 'Преработи рецептата',
     paste_ai_intro: 'Постави тук каквото имаш — AI сам ще намери рецептата:\n🔗 линк към страница с рецепта (сайт, блог)\n▶️ линк към YouTube клип — рецептата се чете от описанието му\n📋 цял текст, копиран от страница или съобщение (Ctrl+A, Ctrl+C) — може и разхвърлян, с менюта и реклами\n📷 снимка или принтскрийн на рецепта (до 3) — от камера, галерия или с Ctrl+V\nСлед това я подрежда, превежда на български и намира автора.', paste_ai_ph: 'Постави тук линк (сайт или YouTube), цял текст на рецепта или добави снимка отдолу…',
+    contact_title: 'Контакт и проблеми', contact_row: 'Съобщи за проблем или пиши на админа', contact_by: 'Администратор', contact_kind: 'Тема', contact_kinds: ['🐞 Проблем с приложението', '💡 Идея / предложение', '❓ Въпрос', '✉️ Друго'], contact_msg: 'Съобщение', contact_ph: 'Опиши какво се случи — на кой екран, какво натисна и какво очакваше…', contact_send: '✉️ Изпрати', contact_need: 'Напиши съобщение.', contact_note: 'Ще се отвори пощата ти с готово писмо до админа — само натисни „Изпрати“.',
     paste_hint: 'Копирай рецептата от сайт, съобщение или документ и я постави тук — цялата, заедно със съставките и приготвянето. Приложението само ще ги подреди.',
     paste_ph: 'Необходими съставки:\n10 бр. сушени чушки\n1 чаена чаша булгур\n…\n\nРецептата:\n1. Заливате чушките с вряла вода…\n2. …',
     paste_free: 'Работи в телефона ти, безплатно и без интернет услуги. Накрая ще видиш готовата рецепта и ще можеш да поправиш каквото искаш, преди да я запазиш.',
@@ -261,6 +262,7 @@ const I18N = {
     send_user: 'Send',
     add_paste: '📋 Paste text (free, no AI)', paste_title: 'Paste a recipe', paste_from_clip: 'Paste from clipboard', paste_go: 'Convert the recipe',
     paste_ai_intro: 'Paste whatever you have — AI finds the recipe by itself:\n🔗 a link to a recipe page (site, blog)\n▶️ a YouTube link — the recipe is read from its description\n📋 text copied from a page or message (Ctrl+A, Ctrl+C) — messy is fine, menus and ads included\n📷 a photo or screenshot of a recipe (up to 3) — camera, gallery or Ctrl+V\nThen it tidies it up, translates it into Bulgarian and finds the author.', paste_ai_ph: 'Paste a link (site or YouTube), the full text of a recipe, or add a photo below…',
+    contact_title: 'Contact & problems', contact_row: 'Report a problem or write to the admin', contact_by: 'Administrator', contact_kind: 'Topic', contact_kinds: ['🐞 Problem with the app', '💡 Idea / suggestion', '❓ Question', '✉️ Other'], contact_msg: 'Message', contact_ph: 'Describe what happened — which screen, what you tapped and what you expected…', contact_send: '✉️ Send', contact_need: 'Write a message.', contact_note: 'Your mail app opens with a ready email to the admin — just tap Send.',
     paste_hint: 'Copy a recipe from a website, message or document and paste it here — the whole thing, ingredients and method. The app will just tidy it up.',
     paste_ph: 'Ingredients:\n10 dried peppers\n1 cup bulgur\n…\n\nMethod:\n1. Pour boiling water over the peppers…\n2. …',
     paste_free: 'Runs on your phone, free, with no online service. You will see the finished recipe and can fix anything before saving.',
@@ -801,7 +803,7 @@ function avatarHTML() {
   if (name) return `<span class="avatar">${esc(name.charAt(0).toUpperCase())}</span>`;
   return `<span class="avatar avatar-empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg></span>`;
 }
-const brandHTML = () => `<div class="brand"><img src="icons/logo.svg" alt="" class="brand-mark"><div class="brand-text"><span>Rifay <b>Umami</b></span><small>${esc(t('slogan'))}</small></div></div>`;
+const brandHTML = () => `<div class="brand" data-action="go-home" role="button" aria-label="Home"><img src="icons/logo.svg" alt="" class="brand-mark"><div class="brand-text"><span>Rifay <b>Umami</b></span><small>${esc(t('slogan'))}</small></div></div>`;
 
 /* ---------------- Tabs ---------------- */
 function renderTab() {
@@ -875,7 +877,7 @@ function homeView() {
     <div class="mode-row">${modeSwitchHTML()}</div>
     <div class="hero-row">
       <div class="hero-text">
-        <div class="greeting">${esc(greeting())} 👋</div>
+        <div class="greeting">${esc(greeting())} 👋<span class="ver-inline">v${APP_VERSION}</span></div>
         <h1 class="large-title">${esc(t('home_title'))}</h1>
       </div>
       <button class="kpi" data-action="clear-filters" aria-label="${esc(t('all_recipes'))}">
@@ -1034,6 +1036,9 @@ function settingsView() {
     <p class="hint">${esc(t('cloud_hint'))}</p>
     <div class="group" style="margin-top:18px"><button class="row row-btn" data-action="delete-account" style="color:var(--danger)"><span class="lbl"><span class="ic" style="background:#E0393E">🗑</span>Изтрий акаунта и данните ми</span></button></div>
     <p class="hint">Изтрива завинаги акаунта, рецептите, снимките и съобщенията ти.</p>` : ''}
+    <div class="group-label">${esc(t('contact_title'))}</div>
+    <div class="group"><button class="row row-btn" data-action="contact"><span class="lbl"><span class="ic" style="background:#E8552F">✉️</span>${esc(t('contact_row'))}</span></button></div>
+    <p class="hint">${esc(t('contact_by'))}: ${esc(CONTACT.name)}${CONTACT.email ? ` · <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>` : ''}</p>
     <div class="group" style="margin-top:18px"><button class="row row-btn" data-action="install-guide"><span class="lbl"><span class="ic" style="background:#3A7BF2">📲</span>Добави като приложение на телефона</span></button></div>
     <p class="footer-note">👨‍🍳 ${esc(t('about'))} ${APP_VERSION}<br>${esc(t('install_hint'))}<br><a href="privacy.html" target="_blank" rel="noopener">${esc(t('privacy'))}</a> · <a href="terms.html" target="_blank" rel="noopener">Условия</a> · <a href="delete-data.html" target="_blank" rel="noopener">${esc(t('delete_data'))}</a></p>
   </section>`;
@@ -1765,6 +1770,37 @@ function openAIComposer(withPhoto) {
   });
 }
 
+/* ---------------- Contact the administrator ---------------- */
+// name and address come from config.js (contactName / contactEmail)
+const CONTACT = { name: (window.RIFAY_CONFIG || {}).contactName || 'Чочо Рифай', email: (window.RIFAY_CONFIG || {}).contactEmail || '' };
+function openContact() {
+  const kinds = t('contact_kinds');
+  const el = pushPage(`<div class="navbar">
+      <button class="nav-btn" data-action="back">${esc(t('cancel'))}</button>
+      <h1>${esc(t('contact_title'))}</h1>
+      <button class="nav-btn strong" id="ct-send" style="white-space:nowrap">${esc(t('contact_send'))}</button>
+    </div>
+    <div class="form">
+      <div class="contact-card"><span class="avatar">${esc(CONTACT.name.charAt(0))}</span><div><b>${esc(CONTACT.name)}</b><small>${esc(t('contact_by'))}</small>
+        ${CONTACT.email ? `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>` : ''}</div></div>
+      <div class="group-label">${esc(t('contact_kind'))}</div>
+      <div class="group"><select class="field" id="ct-kind">${kinds.map((k, i) => `<option value="${i}">${esc(k)}</option>`).join('')}</select></div>
+      <div class="group-label">${esc(t('contact_msg'))}</div>
+      <div class="group"><textarea class="field" id="ct-msg" rows="8" placeholder="${esc(t('contact_ph'))}" style="min-height:180px"></textarea></div>
+      <p class="hint" style="margin:8px 4px 0">${esc(t('contact_note'))}</p>
+    </div>`, { modal: true });
+  $('#ct-send', el).onclick = () => {
+    const msg = $('#ct-msg', el).value.trim();
+    if (!msg) { toast(t('contact_need')); return; }
+    const kind = kinds[+$('#ct-kind', el).value].replace(/^\S+\s/, '');
+    const who = myName() || '';
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const info = `\n\n—\nRifay Umami v${APP_VERSION} · ${standalone ? 'app' : 'browser'}\n${navigator.userAgent}`;
+    location.href = `mailto:${encodeURIComponent(CONTACT.email)}?subject=${encodeURIComponent('Rifay Umami: ' + kind + (who ? ' — ' + who : ''))}&body=${encodeURIComponent(msg + info)}`;
+  };
+  setTimeout(() => $('#ct-msg', el).focus(), 350);
+}
+
 /* ---------------- Smart paste (no AI) ---------------- */
 function openPasteImport(ai = false) {
   const el = pushPage(`<div class="navbar">
@@ -1772,8 +1808,8 @@ function openPasteImport(ai = false) {
       <h1>${ai ? esc(t('add_ai')) : '📋 ' + esc(t('paste_title'))}</h1>${ai ? `<button class="nav-btn strong" id="paste-ai" style="white-space:nowrap">${esc(t('paste_ai'))}</button>` : '<span style="width:60px"></span>'}
     </div>
     <div class="form">
-      <p class="muted" style="margin:10px 4px 12px;white-space:pre-line">${esc(ai ? t('paste_ai_intro') : t('paste_hint'))}</p>
-      <div class="group"><textarea class="field" id="paste-text" rows="12" placeholder="${esc(ai ? t('paste_ai_ph') : t('paste_ph'))}" style="min-height:260px"></textarea></div>
+      <div class="group" style="margin-top:12px"><textarea class="field" id="paste-text" rows="12" placeholder="${esc(ai ? t('paste_ai_intro') : t('paste_ph'))}" style="min-height:300px"></textarea></div>
+      ${ai ? '' : `<p class="hint" style="margin:8px 4px 0">${esc(t('paste_hint'))}</p>`}
       ${ai ? `<div class="group-label">${esc(t('paste_ai_photos'))}</div>
       <div class="group"><div id="ai-photos"></div>
         <div class="photo-add" style="padding-top:14px">
@@ -2029,10 +2065,11 @@ function bindEvents() {
     if (tabBtn) {
       while (state.pages.length) popPage();
       if (state.tab === tabBtn.dataset.tab) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.tab !== tabBtn.dataset.tab) state.query = '';   // a search typed on the home screen does not linger after visiting another tab
       state.tab = tabBtn.dataset.tab; renderTab(); return;
     }
     const go = e.target.closest('[data-tab-go]');
-    if (go) { state.tab = go.dataset.tabGo; renderTab(); window.scrollTo(0, 0); return; }
+    if (go) { if (state.tab !== go.dataset.tabGo) state.query = ''; state.tab = go.dataset.tabGo; renderTab(); window.scrollTo(0, 0); return; }
 
     const catBtn = e.target.closest('[data-cat]');
     if (catBtn) { state.cat = catBtn.dataset.cat || null; renderTab(); return; }
@@ -2122,6 +2159,8 @@ function bindEvents() {
       case 'install-guide': showInstall(true); break;
       case 'back': popPage(); break;
       case 'clear-q': state.query = ''; renderTab(); $('#q')?.focus(); break;
+      case 'go-home': while (state.pages.length) popPage(); state.tab = 'home'; state.query = ''; state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; renderTab(); window.scrollTo(0, 0); break;
+      case 'contact': openContact(); break;
       case 'clear-filters': state.query = ''; state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; renderTab(); break;
       case 'surprise': {
         const pool = filtered().length ? filtered() : state.recipes;
@@ -2704,6 +2743,7 @@ async function promptLogin() {
 /* ---------------- Boot ---------------- */
 (async function boot() {
   const bt = $('#build-tag'); if (bt) bt.textContent = `v${APP_VERSION} · ${APP_BUILT}`;
+  try { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) document.documentElement.classList.add('standalone'); } catch (e) {}
   settings.mode = settings.startMode === 'brew' ? 'brew' : 'cook';   // the app opens in the mode the person chose in Settings
   applyAppearance(); applyMode();
   bindEvents();

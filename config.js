@@ -5,4 +5,6 @@ window.RIFAY_CONFIG = {
   supabaseUrl: 'https://bstgdpesqkltbfeuxfnk.supabase.co',
   supabaseAnonKey: 'sb_publishable_VUiJJPRMSUb8xzj6TsmDSQ_efIfwWlY',
   providers: { google: true, facebook: false }, // бутонът се показва само ако е разрешен тук И включен в Supabase
+  contactName: 'Чочо Рифай',   // Настройки → Контакт и проблеми
+  contactEmail: '',            // имейл на админа — впиши го тук, за да се показва и да получаваш съобщенията
 };
