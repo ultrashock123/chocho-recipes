@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.35.0';
-const APP_BUILT = '17.12.2026 10:06';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.36.0';
+const APP_BUILT = '17.12.2026 11:30';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -48,7 +48,7 @@ const I18N = {
     clear_filters: 'Изчисти филтрите', see_all: 'Виж всички', show_more: 'Покажи още', show_less: 'Покажи по-малко',
     fav_title: 'Любими', fav_empty: 'Още нямаш любими', fav_empty_sub: 'Натисни ♥ на рецепта, за да я запазиш тук.',
     cat_title: 'Категории', collections: 'Колекции', start_mode: 'Ползвам приложението най-вече за', start_mode_hint: 'Така се отваря приложението всеки път. Можеш да превключваш по всяко време отгоре.', mode_cook: '🍳 Готвене', mode_brew: '🍺 Варене',
-    ingredients: 'Продукти', method: 'Приготвяне', notes: 'Бележки', links: 'Линкове и видео',
+    ingredients: 'Продукти', method: 'Метод', notes: 'Бележки', links: 'Линкове и видео',
     no_ingredients: 'Продуктите са описани в приготвянето.', no_method: 'Няма описание — виж снимките и линковете.',
     tried: 'Изпробвана', not_tried: 'Не е пробвана', cook: 'Готвене', share: 'Сподели', edit: 'Редактирай',
     cook_on: 'Режим готвене: екранът остава включен', cook_off: 'Режим готвене изключен',
@@ -810,6 +810,11 @@ const profileBtnHTML = () => auth.mode === 'guest'
 const brandHTML = () => `<div class="brand" data-action="go-home" role="button" aria-label="Home"><img src="icons/logo.svg" alt="" class="brand-mark"><div class="brand-text"><span>Rifay <b>Umami</b></span><small>${esc(t('slogan'))}</small></div></div>`;
 
 /* ---------------- Tabs ---------------- */
+// Installed app: the screens scroll inside #tabs-root (not the whole page), so iOS does not blur the content under the clock.
+function scrollToTop(smooth = false) {
+  const opt = { top: 0, behavior: smooth ? 'smooth' : 'auto' };
+  window.scrollTo(opt); const r = document.getElementById('tabs-root'); if (r) r.scrollTo(opt);
+}
 function renderTab() {
   const root = $('#tabs-root');
   if (state.tab === 'chat' && auth.mode !== 'user') state.tab = 'home';   // e.g. after signing out on the Social tab
@@ -821,6 +826,27 @@ function renderTab() {
   else root.innerHTML = settingsView();
   hydratePhotos(root);
   collapseRows(root);
+  pageGrids(root);
+}
+
+// Long recipe lists show 24 cards at a time ("Show more"): hundreds of photo cards at once run an iPhone out of memory.
+const GRID_STEP = 24;
+const gridShown = {};
+function pageGrids(root = document) {
+  root.querySelectorAll('.grid-more').forEach(b => b.remove());
+  root.querySelectorAll('.grid').forEach((g, i) => {
+    const key = state.tab + ':' + i + ':' + g.children.length;
+    const apply = () => {
+      const n = gridShown[key] || GRID_STEP;
+      [...g.children].forEach((c, j) => c.classList.toggle('later', j >= n));
+      const left = g.children.length - n;
+      let b = g.nextElementSibling && g.nextElementSibling.classList.contains('grid-more') ? g.nextElementSibling : null;
+      if (left <= 0) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('button'); b.className = 'grid-more'; g.after(b); b.onclick = () => { gridShown[key] = (gridShown[key] || GRID_STEP) + GRID_STEP; apply(); }; }
+      b.textContent = t('show_more') + ' (' + left + ') ▾';
+    };
+    apply();
+  });
 }
 
 // Computer: chip rows and recipe rails show one line, with a "Show more" button instead of a sideways scrollbar.
@@ -1211,7 +1237,7 @@ function detailHTML(r, tabSel = 'ing', serv = null) {
         <button class="qa" data-action="share">${I.share}<span>${esc(t('share'))}</span></button>
         ${canSend(r) ? `<button class="qa" data-action="send-user">${I.send}<span>${esc(t('send_user'))}</span></button>` : ''}
       </div>
-      <div class="segmented">
+      <div class="segmented seg-accent">
         <button class="${tabSel === 'ing' ? 'active' : ''}" data-dtab="ing">${esc(t('ingredients'))}${hasIng ? ` · ${r.ingredients.filter(x => !isSub(x)).length}` : ''}</button>
         <button class="${tabSel === 'method' ? 'active' : ''}" data-dtab="method">${esc(t('method'))}</button>
       </div>
@@ -1967,7 +1993,10 @@ function openPasteImport(ai = false) {
       for (const im of images) { try { refs.push(await storePhoto(im.blob, 1600)); } catch (err) { /* the recipe is still created */ } }
       const yv = data.url ? youtubeInfo(data.url) : null;
       if (yv && !refs.length) refs.push(ytThumb(yv.id));   // a YouTube link: the video's thumbnail becomes the recipe photo
-      else if (!refs.length && /^https:\/\//.test(data.image || '')) refs.push(data.image);   // a web page: its main picture (og:image) becomes the recipe photo
+      else if (!refs.length && /^data:image\//.test(data.imageData || '')) {   // a web page: its main picture becomes the recipe photo, kept as our own copy
+        try { refs.push(await storePhoto(await (await fetch(data.imageData)).blob(), 1600)); } catch (err) { refs.push(data.image); }
+      }
+      else if (!refs.length && /^https:\/\//.test(data.image || '')) refs.push(data.image);
       popPage();
       setTimeout(() => {
         openEditor(null, {
@@ -2069,7 +2098,7 @@ function bindEvents() {
     if (modeBtn) {
       if (settings.mode !== modeBtn.dataset.mode) {
         settings.mode = modeBtn.dataset.mode; saveSettings(); applyMode();
-        state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; state.query = ''; compose(); renderTab(); window.scrollTo(0, 0);
+        state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; state.query = ''; compose(); renderTab(); scrollToTop();
       }
       return;
     }
@@ -2127,14 +2156,14 @@ function bindEvents() {
       // Social is shown to everyone; it needs an account, so guests are asked to sign in
       if (tabBtn.dataset.tab === 'chat' && auth.mode !== 'user') { toast(t('chat_login')); promptLogin(); return; }
       while (state.pages.length) popPage();
-      if (state.tab === tabBtn.dataset.tab) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.tab === tabBtn.dataset.tab) scrollToTop(true);
       const changed = state.tab !== tabBtn.dataset.tab;
       if (changed) state.query = '';   // a search typed on the home screen does not linger after visiting another tab
       state.tab = tabBtn.dataset.tab; renderTab();
       return;
     }
     const go = e.target.closest('[data-tab-go]');
-    if (go) { if (state.tab !== go.dataset.tabGo) state.query = ''; state.tab = go.dataset.tabGo; renderTab(); window.scrollTo(0, 0); return; }
+    if (go) { if (state.tab !== go.dataset.tabGo) state.query = ''; state.tab = go.dataset.tabGo; renderTab(); scrollToTop(); return; }
 
     const catBtn = e.target.closest('[data-cat]');
     if (catBtn) { state.cat = catBtn.dataset.cat || null; renderTab(); return; }
@@ -2146,18 +2175,18 @@ function bindEvents() {
       state.chef = state.chef === name && !state.pages.length ? null : name;
       while (state.pages.length) popPage();
       state.tab = 'home'; if (state.chef) { state.cat = null; state.coll = null; state.scope = 'all'; state.query = ''; }
-      renderTab(); window.scrollTo(0, 0); return;
+      renderTab(); scrollToTop(); return;
     }
     const favF = e.target.closest('[data-fav-filter]');
     if (favF) { state.favFilter = favF.dataset.favFilter; renderTab(); return; }
     const scopeBtn = e.target.closest('[data-scope]');
     if (scopeBtn) { state.scope = state.scope === scopeBtn.dataset.scope ? 'all' : scopeBtn.dataset.scope; renderTab(); return; }
     const goCat = e.target.closest('[data-go-cat]');
-    if (goCat) { state.cat = goCat.dataset.goCat; state.coll = null; state.scope = 'all'; state.query = ''; state.tab = 'home'; renderTab(); window.scrollTo(0, 0); return; }
+    if (goCat) { state.cat = goCat.dataset.goCat; state.coll = null; state.scope = 'all'; state.query = ''; state.tab = 'home'; renderTab(); scrollToTop(); return; }
     const goScope = e.target.closest('[data-go-scope]');
-    if (goScope) { state.scope = goScope.dataset.goScope; state.cat = null; state.coll = null; state.query = ''; state.tab = 'home'; renderTab(); window.scrollTo(0, 0); return; }
+    if (goScope) { state.scope = goScope.dataset.goScope; state.cat = null; state.coll = null; state.query = ''; state.tab = 'home'; renderTab(); scrollToTop(); return; }
     const goColl = e.target.closest('[data-go-coll]');
-    if (goColl) { state.coll = goColl.dataset.goColl; state.cat = null; state.scope = 'all'; state.query = ''; state.tab = 'home'; renderTab(); window.scrollTo(0, 0); return; }
+    if (goColl) { state.coll = goColl.dataset.goColl; state.cat = null; state.scope = 'all'; state.query = ''; state.tab = 'home'; renderTab(); scrollToTop(); return; }
 
     const setBtn = e.target.closest('[data-set]');
     if (setBtn) {
@@ -2225,7 +2254,7 @@ function bindEvents() {
       case 'install-guide': showInstall(true); break;
       case 'back': popPage(); break;
       case 'clear-q': state.query = ''; renderTab(); $('#q')?.focus(); break;
-      case 'go-home': while (state.pages.length) popPage(); state.tab = 'home'; state.query = ''; state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; renderTab(); window.scrollTo(0, 0); break;
+      case 'go-home': while (state.pages.length) popPage(); state.tab = 'home'; state.query = ''; state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; renderTab(); scrollToTop(); break;
       case 'contact': openContact(); break;
       case 'clear-filters': state.query = ''; state.cat = null; state.coll = null; state.chef = null; state.scope = 'all'; renderTab(); break;
       case 'surprise': {
@@ -2348,6 +2377,7 @@ function bindEvents() {
         if (state.query && !clearBtn) e.target.insertAdjacentHTML('afterend', `<button class="search-clear" data-action="clear-q" aria-label="Clear">${I.x}</button>`);
         if (!state.query && clearBtn) clearBtn.remove();
         hydratePhotos($('#home-results'));
+        collapseRows($('#tabs-root')); pageGrids($('#tabs-root'));
       }, 120);
     }
     if (e.target.id === 'scale') {
@@ -2371,7 +2401,7 @@ function bindEvents() {
 }
 
 /* ---------------- Servings scaling ---------------- */
-const baseServings = r => { const m = String(r.servings || '').match(/\d+/); return m ? Math.max(1, parseInt(m[0], 10)) : null; };
+const baseServings = r => { const m = String(r.servings || '').match(/\d+/); return m ? Math.max(1, parseInt(m[0], 10)) : 1; };   // no servings given: counted as 1 so the amounts can still be scaled
 const FRAC_CHARS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 };
 function fmtQty(x) {
   if (x >= 10) return String(Math.round(x));

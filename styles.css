@@ -170,12 +170,11 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .card-meta { margin-top: 6px; font-size: .74rem; color: var(--text-2); display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
 .badge-tl {
   position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700;
-  background: rgba(0,0,0,.45); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: rgba(0,0,0,.55); color: #fff;
 }
 .fav-dot {
   position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(0,0,0,.35); color: #fff;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff;
 }
 .fav-dot svg { width: 16px; height: 16px; }
 .fav-dot.on { color: #FF4D5E; background: rgba(255,255,255,.92); }
@@ -890,3 +889,9 @@ html.standalone #build-tag { display: none; }
 html:has(#pages-root > .page) #build-tag { display: none; }
 .stat { padding: 12px 6px; }
 .stat span { display: block; line-height: 1.2; font-size: .72rem; }
+.segmented.seg-accent button.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px var(--accent-soft); }
+.grid-more { display: block; width: 100%; margin: 16px 0 4px; height: 46px; border-radius: 14px; background: var(--fill); color: var(--accent); font-weight: 700; }
+.card.later { display: none; }
+/* Installed app (iOS 26 blurs whatever scrolls under the clock): the page itself does not scroll, the screen inside it does */
+html.standalone, html.standalone body { overflow: hidden; height: 100%; }
+html.standalone #tabs-root { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }

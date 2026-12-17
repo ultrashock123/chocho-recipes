@@ -135,7 +135,7 @@ function goSocial(section) {
   social.section = section || social.section;
   state.tab = 'chat';
   renderTab();
-  window.scrollTo(0, 0);
+  scrollToTop();
 }
 
 function chatSectionHTML() {

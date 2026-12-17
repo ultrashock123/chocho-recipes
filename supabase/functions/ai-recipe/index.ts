@@ -115,6 +115,21 @@ async function ebagText(u: URL): Promise<string> {
 }
 
 // Downloads one public web page and returns its readable text ('' when it cannot be opened). Local/private addresses are refused.
+// Downloads a picture (at most 5 MB) and returns it as base64, so the app can keep its own copy.
+async function imageBase64(url: string): Promise<string> {
+  if (!url) return '';
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+    const type = r.headers.get('content-type') || '';
+    if (!r.ok || !/^image\/(jpeg|png|webp)/.test(type)) return '';
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length > 5_000_000 || buf.length < 2000) return '';
+    let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return 'data:' + type.split(';')[0] + ';base64,' + btoa(bin);
+  } catch (_e) { return ''; }
+}
+
 async function pageText(link: string): Promise<{ text: string; image: string }> {
   const none = { text: '', image: '' };
   try {
@@ -247,6 +262,7 @@ Deno.serve(async req => {
       book: String(rec.book || ''),
       url: sourceUrl,
       image: pageImage,
+      imageData: await imageBase64(pageImage),   // the picture itself: social-media image links expire after a few days
       categories: Array.isArray(rec.categories) ? rec.categories.map(String).slice(0, 2) : [],
       left: unlimited ? null : Math.max(0, LIMIT - used - 1),
     });
