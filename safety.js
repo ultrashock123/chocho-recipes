@@ -132,3 +132,36 @@ function openIncomplete() {
     ${sec('Без продукти', inc.noIng, 'Продуктите са описани само в приготвянето, затова не се оразмеряват по порции.')}
     ${sec('Без приготвяне', inc.noSteps)}${sec('Празни (без продукти и без приготвяне)', inc.empty)}${sec('Бири без състав', inc.beer)}</div>`, { modal: true });
 }
+
+/* ---------------- Admin: messages from Settings → Contact ---------------- */
+const FEEDBACK_KIND = { bug: '🐞 Проблем', idea: '💡 Идея', question: '❓ Въпрос', other: '✉️ Друго' };
+async function openAdminFeedback() {
+  const el = pushPage(`<div class="navbar">
+      <button class="nav-btn" data-action="back">${esc(t('close'))}</button><h1>✉️ Съобщения</h1><button class="nav-btn" data-fb="refresh" aria-label="Refresh">↻</button></div>
+    <div class="form"><div id="fb-body"><div class="empty"><div class="spinner" style="border-top-color:var(--accent);border-color:var(--fill-strong);margin:0 auto"></div></div></div></div>`, { modal: true });
+  let rows = [];
+  const draw = () => {
+    const body = $('#fb-body', el);
+    if (!rows.length) { body.innerHTML = '<div class="empty"><div class="big">📭</div><p>Няма съобщения.</p></div>'; return; }
+    body.innerHTML = rows.map(f => `<div class="group rep ${f.f_status === 'open' ? '' : 'done'}" style="margin-bottom:12px;padding:12px">
+      <div><b>${esc(FEEDBACK_KIND[f.f_kind] || f.f_kind)}</b><small class="muted"> · ${new Date(f.f_created).toLocaleString('bg-BG')}${f.f_emailed ? ' · 📧' : ''}</small></div>
+      <div class="muted" style="margin:2px 0 8px">${esc(f.f_name || '—')}${f.f_email ? ` · <a href="mailto:${esc(f.f_email)}">${esc(f.f_email)}</a>` : ''}</div>
+      <div style="white-space:pre-wrap;margin-bottom:8px">${esc(f.f_message)}</div>
+      <small class="muted" style="display:block;margin-bottom:8px;word-break:break-word">${esc(f.f_app || '')}</small>
+      ${f.f_status === 'open' ? `<button class="btn small" data-fb="done" data-id="${esc(f.f_id)}">Приключи</button>` : '<small class="muted">приключено</small>'}
+    </div>`).join('');
+  };
+  const load = async () => {
+    try { const { data, error } = await sb.rpc('admin_feedback'); if (error) throw error; rows = data || []; draw(); }
+    catch (e) { $('#fb-body', el).innerHTML = '<div class="empty"><p>Не мога да заредя съобщенията. Пуснал ли си supabase/feedback.sql?</p></div>'; }
+  };
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fb]');
+    if (!b) return;
+    try {
+      if (b.dataset.fb === 'refresh') await load();
+      else if (b.dataset.fb === 'done') { const { error } = await sb.rpc('admin_resolve_feedback', { p_id: b.dataset.id }); if (error) throw error; await load(); }
+    } catch (err) { toast('Грешка: ' + (err.message || err)); }
+  });
+  load();
+}

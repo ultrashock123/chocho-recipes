@@ -114,7 +114,7 @@ const I18N = {
     send_user: 'Изпрати',
     add_paste: '📋 Постави текст (безплатно, без AI)', paste_title: 'Постави рецепта', paste_from_clip: 'Постави от клипборда', paste_go: 'Преработи рецептата',
     paste_ai_intro: 'Постави тук каквото имаш — AI сам ще намери рецептата:\n🔗 линк към страница с рецепта (сайт, блог)\n▶️ линк към YouTube клип — рецептата се чете от описанието му\n📋 цял текст, копиран от страница или съобщение (Ctrl+A, Ctrl+C) — може и разхвърлян, с менюта и реклами\n📷 снимка или принтскрийн на рецепта (до 3) — от камера, галерия или с Ctrl+V\nСлед това я подрежда, превежда на български и намира автора.', paste_ai_ph: 'Постави тук линк (сайт или YouTube), цял текст на рецепта или добави снимка отдолу…',
-    contact_title: 'Контакт и проблеми', contact_row: 'Съобщи за проблем или пиши на админа', contact_by: 'Администратор', contact_kind: 'Тема', contact_kinds: ['🐞 Проблем с приложението', '💡 Идея / предложение', '❓ Въпрос', '✉️ Друго'], contact_msg: 'Съобщение', contact_ph: 'Опиши какво се случи — на кой екран, какво натисна и какво очакваше…', contact_send: '✉️ Изпрати', contact_need: 'Напиши съобщение.', contact_note: 'Ще се отвори пощата ти с готово писмо до админа — само натисни „Изпрати“.',
+    contact_title: 'Контакт и проблеми', contact_row: 'Съобщи за проблем или пиши на админа', contact_by: 'Администратор', contact_kind: 'Тема', contact_kinds: ['🐞 Проблем с приложението', '💡 Идея / предложение', '❓ Въпрос', '✉️ Друго'], contact_msg: 'Съобщение', contact_ph: 'Опиши какво се случи — на кой екран, какво натисна и какво очакваше…', contact_send: '✉️ Изпрати', contact_need: 'Напиши съобщение.', contact_note: 'Съобщението отива директно при админа, а отговорът ще дойде на имейла ти.', contact_from: 'Изпраща се от', contact_sent: '✅ Съобщението е изпратено. Благодарим!', contact_err: 'Не успях да изпратя съобщението. Опитай пак след малко.', contact_limit: 'Изпрати много съобщения днес. Опитай пак утре.', contact_login: 'Влез в профила си, за да пишеш на админа.',
     paste_hint: 'Копирай рецептата от сайт, съобщение или документ и я постави тук — цялата, заедно със съставките и приготвянето. Приложението само ще ги подреди.',
     paste_ph: 'Необходими съставки:\n10 бр. сушени чушки\n1 чаена чаша булгур\n…\n\nРецептата:\n1. Заливате чушките с вряла вода…\n2. …',
     paste_free: 'Работи в телефона ти, безплатно и без интернет услуги. Накрая ще видиш готовата рецепта и ще можеш да поправиш каквото искаш, преди да я запазиш.',
@@ -262,7 +262,7 @@ const I18N = {
     send_user: 'Send',
     add_paste: '📋 Paste text (free, no AI)', paste_title: 'Paste a recipe', paste_from_clip: 'Paste from clipboard', paste_go: 'Convert the recipe',
     paste_ai_intro: 'Paste whatever you have — AI finds the recipe by itself:\n🔗 a link to a recipe page (site, blog)\n▶️ a YouTube link — the recipe is read from its description\n📋 text copied from a page or message (Ctrl+A, Ctrl+C) — messy is fine, menus and ads included\n📷 a photo or screenshot of a recipe (up to 3) — camera, gallery or Ctrl+V\nThen it tidies it up, translates it into Bulgarian and finds the author.', paste_ai_ph: 'Paste a link (site or YouTube), the full text of a recipe, or add a photo below…',
-    contact_title: 'Contact & problems', contact_row: 'Report a problem or write to the admin', contact_by: 'Administrator', contact_kind: 'Topic', contact_kinds: ['🐞 Problem with the app', '💡 Idea / suggestion', '❓ Question', '✉️ Other'], contact_msg: 'Message', contact_ph: 'Describe what happened — which screen, what you tapped and what you expected…', contact_send: '✉️ Send', contact_need: 'Write a message.', contact_note: 'Your mail app opens with a ready email to the admin — just tap Send.',
+    contact_title: 'Contact & problems', contact_row: 'Report a problem or write to the admin', contact_by: 'Administrator', contact_kind: 'Topic', contact_kinds: ['🐞 Problem with the app', '💡 Idea / suggestion', '❓ Question', '✉️ Other'], contact_msg: 'Message', contact_ph: 'Describe what happened — which screen, what you tapped and what you expected…', contact_send: '✉️ Send', contact_need: 'Write a message.', contact_note: 'The message goes straight to the admin; the reply will come to your email.', contact_from: 'Sent from', contact_sent: '✅ Message sent. Thank you!', contact_err: 'Could not send the message. Try again in a moment.', contact_limit: 'You have sent many messages today. Try again tomorrow.', contact_login: 'Sign in to write to the admin.',
     paste_hint: 'Copy a recipe from a website, message or document and paste it here — the whole thing, ingredients and method. The app will just tidy it up.',
     paste_ph: 'Ingredients:\n10 dried peppers\n1 cup bulgur\n…\n\nMethod:\n1. Pour boiling water over the peppers…\n2. …',
     paste_free: 'Runs on your phone, free, with no online service. You will see the finished recipe and can fix anything before saving.',
@@ -1023,6 +1023,7 @@ function settingsView() {
     <p class="hint">${esc(t('storage_hint'))}</p>` : ''}
     ${auth.mode === 'user' && isAdmin ? `<div class="group-label">🛡 ${esc(t('admin_section'))}</div><div class="group"><button class="row row-btn" data-action="admin-users"><span class="lbl"><span class="ic" style="background:#6C5CE7">👥</span>${esc(t('admin_users'))}</span><span class="val">${esc(t('admin_users_sub'))}</span></button>
       <button class="row row-btn" data-action="admin-reports"><span class="lbl"><span class="ic" style="background:#E0393E">🚩</span>Доклади</span></button>
+      <button class="row row-btn" data-action="admin-feedback"><span class="lbl"><span class="ic" style="background:#E8552F">✉️</span>Съобщения до админа</span></button>
       <button class="row row-btn" data-action="admin-incomplete"><span class="lbl"><span class="ic" style="background:#F2A33C">⚠️</span>Непълни рецепти</span></button></div>` : ''}
     ${hiddenCount ? `<div class="group-label">${esc(t('hidden_title'))}</div><div class="group"><button class="row row-btn" data-action="restore-hidden"><span class="lbl"><span class="ic" style="background:#2FA36B">↺</span>${esc(t('restore_hidden'))} (${hiddenCount})</span></button></div>` : ''}
     ${auth.mode === 'user' ? `<div class="group-label">${esc(t('account'))}</div>
@@ -1773,8 +1774,12 @@ function openAIComposer(withPhoto) {
 /* ---------------- Contact the administrator ---------------- */
 // name and address come from config.js (contactName / contactEmail)
 const CONTACT = { name: (window.RIFAY_CONFIG || {}).contactName || 'Чочо Рифай', email: (window.RIFAY_CONFIG || {}).contactEmail || '' };
+const CONTACT_KINDS = ['bug', 'idea', 'question', 'other'];
 function openContact() {
+  if (auth.mode !== 'user' || !sb) { toast(t('contact_login')); promptLogin(); return; }
   const kinds = t('contact_kinds');
+  const me = myName() || '';
+  const myEmail = (auth.user && auth.user.email) || '';
   const el = pushPage(`<div class="navbar">
       <button class="nav-btn" data-action="back">${esc(t('cancel'))}</button>
       <h1>${esc(t('contact_title'))}</h1>
@@ -1782,21 +1787,35 @@ function openContact() {
     </div>
     <div class="form">
       <div class="contact-card"><span class="avatar">${esc(CONTACT.name.charAt(0))}</span><div><b>${esc(CONTACT.name)}</b><small>${esc(t('contact_by'))}</small>
-        ${CONTACT.email ? `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>` : ''}</div></div>
+        ${CONTACT.email ? `<small>${esc(CONTACT.email)}</small>` : ''}</div></div>
       <div class="group-label">${esc(t('contact_kind'))}</div>
       <div class="group"><select class="field" id="ct-kind">${kinds.map((k, i) => `<option value="${i}">${esc(k)}</option>`).join('')}</select></div>
       <div class="group-label">${esc(t('contact_msg'))}</div>
       <div class="group"><textarea class="field" id="ct-msg" rows="8" placeholder="${esc(t('contact_ph'))}" style="min-height:180px"></textarea></div>
-      <p class="hint" style="margin:8px 4px 0">${esc(t('contact_note'))}</p>
+      <p class="hint" style="margin:8px 4px 0">${esc(t('contact_from'))}: <b>${esc(me || myEmail)}</b>${me && myEmail ? ' · ' + esc(myEmail) : ''}<br>${esc(t('contact_note'))}</p>
     </div>`, { modal: true });
-  $('#ct-send', el).onclick = () => {
-    const msg = $('#ct-msg', el).value.trim();
-    if (!msg) { toast(t('contact_need')); return; }
-    const kind = kinds[+$('#ct-kind', el).value].replace(/^\S+\s/, '');
-    const who = myName() || '';
+  const btn = $('#ct-send', el);
+  btn.onclick = async () => {
+    const message = $('#ct-msg', el).value.trim();
+    if (!message) { toast(t('contact_need')); return; }
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const info = `\n\n—\nRifay Umami v${APP_VERSION} · ${standalone ? 'app' : 'browser'}\n${navigator.userAgent}`;
-    location.href = `mailto:${encodeURIComponent(CONTACT.email)}?subject=${encodeURIComponent('Rifay Umami: ' + kind + (who ? ' — ' + who : ''))}&body=${encodeURIComponent(msg + info)}`;
+    btn.disabled = true; const label = btn.textContent; btn.textContent = '⏳';
+    try {
+      const { data, error } = await sb.functions.invoke('contact', { body: {
+        kind: CONTACT_KINDS[+$('#ct-kind', el).value] || 'other', message,
+        app: `Rifay Umami v${APP_VERSION} · ${standalone ? 'app' : 'browser'} · ${navigator.userAgent}`,
+      } });
+      if (error || !data || !data.ok) {
+        let why = data && data.error;
+        if (!why && error && error.context && error.context.json) { try { why = (await error.context.json()).error; } catch (e) {} }
+        throw new Error(why || 'failed');
+      }
+      popPage();
+      setTimeout(() => toast(t('contact_sent')), 300);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = label;
+      toast(t(err.message === 'limit' ? 'contact_limit' : 'contact_err'));
+    }
   };
   setTimeout(() => $('#ct-msg', el).focus(), 350);
 }
@@ -2065,8 +2084,11 @@ function bindEvents() {
     if (tabBtn) {
       while (state.pages.length) popPage();
       if (state.tab === tabBtn.dataset.tab) window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (state.tab !== tabBtn.dataset.tab) state.query = '';   // a search typed on the home screen does not linger after visiting another tab
-      state.tab = tabBtn.dataset.tab; renderTab(); return;
+      const changed = state.tab !== tabBtn.dataset.tab;
+      if (changed) state.query = '';   // a search typed on the home screen does not linger after visiting another tab
+      state.tab = tabBtn.dataset.tab; renderTab();
+      if (changed) window.scrollTo(0, 0);   // a short tab opened while the page was scrolled left an empty band under the tab bar on iPhone
+      return;
     }
     const go = e.target.closest('[data-tab-go]');
     if (go) { if (state.tab !== go.dataset.tabGo) state.query = ''; state.tab = go.dataset.tabGo; renderTab(); window.scrollTo(0, 0); return; }
@@ -2155,6 +2177,7 @@ function bindEvents() {
       case 'blocked-list': openBlockedPage(); break;
       case 'delete-account': deleteAccountFlow(); break;
       case 'admin-reports': openAdminReports(); break;
+      case 'admin-feedback': openAdminFeedback(); break;
       case 'admin-incomplete': openIncomplete(); break;
       case 'install-guide': showInstall(true); break;
       case 'back': popPage(); break;
