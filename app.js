@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.30.0';
-const APP_BUILT = '17.12.2026 09:03';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.30.1';
+const APP_BUILT = '17.12.2026 09:14';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -2087,7 +2087,6 @@ function bindEvents() {
       const changed = state.tab !== tabBtn.dataset.tab;
       if (changed) state.query = '';   // a search typed on the home screen does not linger after visiting another tab
       state.tab = tabBtn.dataset.tab; renderTab();
-      if (changed) window.scrollTo(0, 0);   // a short tab opened while the page was scrolled left an empty band under the tab bar on iPhone
       return;
     }
     const go = e.target.closest('[data-tab-go]');
@@ -2797,15 +2796,8 @@ async function promptLogin() {
       // an installed iPhone app is rarely restarted: check for a new version every time it comes back to the screen
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {});
-    // a new version took over: reload into it now, or the next time the app comes back if something is open
-    const hadController = !!navigator.serviceWorker.controller;
-    let reloading = false;
-    const reloadNow = () => { if (!reloading) { reloading = true; location.reload(); } };
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) return;   // first install: the page is already the newest
-      if (!state.pages.length) reloadNow();
-      else document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadNow(); });
-    });
+    // no automatic reload when a new version takes over: in the installed iPhone app it reloaded while the person was tapping
+    // through the tabs and the page crashed; the new version is used the next time the app is opened
   }
 })();
 
