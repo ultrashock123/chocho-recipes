@@ -16,6 +16,8 @@ create table if not exists public.feedback (
 create index if not exists feedback_status_idx on public.feedback (status, created_at desc);
 alter table public.feedback enable row level security;
 -- no direct access for users: writing goes through the Edge Function, reading through the admin functions below
+-- this project does not grant table rights automatically: the Edge Function (service role) needs them explicitly
+grant select, insert, update on public.feedback to service_role;
 
 create or replace function public.admin_feedback()
 returns table (f_id uuid, f_email text, f_name text, f_kind text, f_message text, f_app text, f_emailed boolean, f_status text, f_created timestamptz)
@@ -39,3 +41,4 @@ end $$;
 
 grant execute on function public.admin_feedback() to authenticated;
 grant execute on function public.admin_resolve_feedback(uuid) to authenticated;
+notify pgrst, 'reload schema';
