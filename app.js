@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.30.1';
-const APP_BUILT = '17.12.2026 09:14';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.31.0';
+const APP_BUILT = '17.12.2026 09:19';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -803,6 +803,10 @@ function avatarHTML() {
   if (name) return `<span class="avatar">${esc(name.charAt(0).toUpperCase())}</span>`;
   return `<span class="avatar avatar-empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg></span>`;
 }
+// top right on every main screen: the profile circle opens Settings (on phones Settings is not in the tab bar)
+const profileBtnHTML = () => auth.mode === 'guest'
+  ? `<span class="top-right"><button class="btn-login" data-action="login">${esc(t('login'))}</button><button class="icon-btn top-gear" data-tab-go="settings" aria-label="${esc(t('settings'))}">⚙️</button></span>`
+  : `<button data-tab-go="settings" aria-label="${esc(t('settings'))}">${avatarHTML()}</button>`;
 const brandHTML = () => `<div class="brand" data-action="go-home" role="button" aria-label="Home"><img src="icons/logo.svg" alt="" class="brand-mark"><div class="brand-text"><span>Rifay <b>Umami</b></span><small>${esc(t('slogan'))}</small></div></div>`;
 
 /* ---------------- Tabs ---------------- */
@@ -871,9 +875,7 @@ function homeView() {
   return `<section class="view home">
     <div class="topbar">
       ${brandHTML()}
-      ${auth.mode === 'guest'
-        ? `<button class="btn-login" data-action="login">${esc(t('login'))}</button>`
-        : `<button data-tab-go="settings" aria-label="Profile">${avatarHTML()}</button>`}
+      ${profileBtnHTML()}
     </div>
     <div class="mode-row">${modeSwitchHTML()}</div>
     <div class="hero-row">
@@ -925,7 +927,7 @@ function categoriesView() {
   const chefCounts = {};
   state.recipes.forEach(r => { if (r.source) chefCounts[r.source] = (chefCounts[r.source] || 0) + 1; });
   return `<section class="view">
-    <div class="topbar"><div class="greeting">${esc(t('recipes_n', state.recipes.length))}</div></div>
+    <div class="topbar"><div class="greeting">${esc(t('recipes_n', state.recipes.length))}</div>${profileBtnHTML()}</div>
     <div class="mode-row">${modeSwitchHTML()}</div>
     <h1 class="large-title">${esc(t('cat_title'))}</h1>
     <div class="tiles">
@@ -953,7 +955,7 @@ function favoritesView() {
   const list = sorted(f === 'fav' ? favs : f === 'cooked' ? cooked : all);
   const chip = (id, label, n) => `<button class="chip small ${f === id ? 'active' : ''}" data-fav-filter="${id}">${label} <span class="count">${n}</span></button>`;
   return `<section class="view">
-    <div class="topbar"><div class="greeting">${esc(t('recipes_n', list.length))}</div></div>
+    <div class="topbar"><div class="greeting">${esc(t('recipes_n', list.length))}</div>${profileBtnHTML()}</div>
     <div class="mode-row">${modeSwitchHTML()}</div>
     <h1 class="large-title">${esc(t('fav_title'))} ❤️</h1>
     <div class="chips seg">${chip('all', esc(t('all')), all.length)}${chip('fav', '❤️ ' + esc(t('fav_only')), favs.length)}${chip('cooked', '🍳 ' + esc(t('fav_cooked')), cooked.length)}</div>

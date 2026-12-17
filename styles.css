@@ -886,3 +886,7 @@ html.standalone #build-tag { display: none; }
 .contact-card small { display: block; color: var(--text-2); margin-bottom: 2px; }
 /* tab bar hidden while typing (the iPhone keyboard would push it up) */
 @media (max-width: 899px) { html.typing .tabbar { visibility: hidden; } }
+/* phones: 4 tabs with the add button in the middle; Settings opens from the profile circle top right */
+@media (max-width: 899px) { .tab[data-tab="settings"] { display: none; } }
+.top-right { display: inline-flex; align-items: center; gap: 8px; }
+.top-gear { font-size: 18px; }

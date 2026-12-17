@@ -186,7 +186,7 @@ function chatView() {
   const seg = (id, label, extra = '') => `<button class="${social.section === id ? 'active' : ''}" data-soc="${id}">${label}${extra}</button>`;
   return `<section class="view">
     <div class="topbar"><div class="greeting">${esc(t('social_sub'))}</div>
-      ${social.section === 'chat' ? `<button class="btn-login" data-chat="new">✏️ ${esc(t('chat_new'))}</button>` : ''}</div>
+      <span class="top-right">${social.section === 'chat' ? `<button class="btn-login" data-chat="new">✏️ ${esc(t('chat_new'))}</button>` : ''}${profileBtnHTML()}</span></div>
     <h1 class="large-title">${esc(t('social_title'))}</h1>
     <div class="segmented soc-seg">
       ${seg('chat', '💬 ' + esc(t('soc_chat')), un ? ` <i class="dot">${un}</i>` : '')}
