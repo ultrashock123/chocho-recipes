@@ -892,6 +892,3 @@ html:has(#pages-root > .page) #build-tag { display: none; }
 .segmented.seg-accent button.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px var(--accent-soft); }
 .grid-more { display: block; width: 100%; margin: 16px 0 4px; height: 46px; border-radius: 14px; background: var(--fill); color: var(--accent); font-weight: 700; }
 .card.later { display: none; }
-/* Installed app (iOS 26 blurs whatever scrolls under the clock): the page itself does not scroll, the screen inside it does */
-html.standalone, html.standalone body { overflow: hidden; height: 100%; }
-html.standalone #tabs-root { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
