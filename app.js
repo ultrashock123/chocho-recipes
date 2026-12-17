@@ -2793,6 +2793,10 @@ async function promptLogin() {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (auth.mode !== 'local' && hiddenAt && Date.now() - hiddenAt > 120000 && !state.pages.length) { await loadUserData(); renderTab(); }
   });
+  // iPhone: while the keyboard is open it pushes the fixed tab bar up and leaves a black band under it, so the bar hides while typing
+  const isField = el => el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color)$/i.test(el.type)));
+  document.addEventListener('focusin', e => { if (isField(e.target)) document.documentElement.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) document.documentElement.classList.remove('typing'); }, 120));
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     // updateViaCache 'none': the browser never answers the sw.js check from its HTTP cache, so a new release is noticed at once
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {

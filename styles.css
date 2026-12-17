@@ -884,3 +884,5 @@ html.standalone #build-tag { display: none; }
 .contact-card { display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; padding: 14px 16px; border-radius: 18px; background: var(--bg-elev); box-shadow: var(--shadow); }
 .contact-card b { display: block; font-size: 1.05rem; }
 .contact-card small { display: block; color: var(--text-2); margin-bottom: 2px; }
+/* tab bar hidden while typing (the iPhone keyboard would push it up) */
+@media (max-width: 899px) { html.typing .tabbar { visibility: hidden; } }
