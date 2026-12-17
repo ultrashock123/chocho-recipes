@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.31.0';
-const APP_BUILT = '17.12.2026 09:19';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.31.1';
+const APP_BUILT = '17.12.2026 09:30';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -970,7 +970,7 @@ function settingsView() {
   const seg = (key, opts) => `<div class="segmented">${opts.map(([v, label]) =>
     `<button class="${settings[key] === v ? 'active' : ''}" data-set="${key}" data-val="${v}">${esc(label)}</button>`).join('')}</div>`;
   return `<section class="view narrow">
-    <h1 class="large-title" style="margin-top:8px">${esc(t('settings'))}</h1>
+    <div class="settings-head"><button class="icon-btn settings-back" data-action="go-home" aria-label="${esc(t('chat_back'))}">${I.back}</button><h1 class="large-title" style="margin-top:8px">${esc(t('settings'))}</h1></div>
     ${auth.mode === 'guest' ? `<div class="profile-card guest-card">
       <span class="avatar avatar-empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg></span>
       <div style="flex:1;min-width:0"><b>${esc(t('guest_card'))}</b><br><small>${esc(t('guest_card_sub'))}</small></div>
@@ -1001,7 +1001,7 @@ function settingsView() {
 
     <div class="group-label">${esc(t('appearance'))}</div>
     <div class="group">
-      <div class="seg-row">${seg('theme', [['auto', '◐ ' + t('th_auto')], ['light', '☀️ ' + t('th_light')], ['dark', '🌙 ' + t('th_dark')]])}</div>
+      <div class="seg-row">${seg('theme', [['auto', '🌗 ' + t('th_auto')], ['light', '☀️ ' + t('th_light')], ['dark', '🌙 ' + t('th_dark')]])}</div>
       <div>
         <div class="row" style="padding-bottom:0"><span class="lbl">${esc(t('text_size'))}</span></div>
         <div class="size-preview">${esc(t('size_preview'))}</div>
@@ -1055,6 +1055,7 @@ function pushPage(html, { modal = false, onClose } = {}) {
   el.innerHTML = html;
   $('#pages-root').appendChild(el);
   state.pages.push({ el, onClose });
+  if (typeof installClose === 'function') installClose();   // never let the install card sit on top of a recipe/editor
   $('#tabbar').classList.add('hide');
   if (!modal) enableSwipeBack(el);
   hydratePhotos(el);

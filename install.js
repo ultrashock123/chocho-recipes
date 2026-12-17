@@ -82,7 +82,7 @@ function showInstall(force = false) {
 function maybeShowInstall(tries = 0) {
   const d = installDevice(), s = installLoad();
   if (!d.mobile || isStandalone() || s.never || (s.snoozeUntil && Date.now() < s.snoozeUntil) || (s.shown || 0) >= 3) return;
-  if (document.querySelector('#auth-root')?.firstChild || document.querySelector('#sheet-root')?.firstChild || (typeof state !== 'undefined' && state.pages.length)) {
+  if (document.querySelector('#auth-root')?.firstChild || document.querySelector('#sheet-root')?.firstChild || (typeof state !== 'undefined' && (state.pages.length || state.tab !== 'home'))) {
     if (tries < 30) setTimeout(() => maybeShowInstall(tries + 1), 2500);   // wait until sign-in and the first questions are done
     return;
   }

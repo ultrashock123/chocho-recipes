@@ -99,14 +99,14 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 }
 .search-inner { display: flex; gap: 10px; align-items: center; }
 .search-field {
-  flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px;
   background: var(--fill); border-radius: 14px; color: var(--text-2);
 }
 .search-field svg { width: 19px; height: 19px; flex: none; }
-.search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 1.02rem; color: var(--text); }
+.search-field input { flex: 1; min-width: 0; width: 0; border: 0; outline: 0; background: transparent; font-size: 1.02rem; color: var(--text); }
 .search-field input::placeholder { color: var(--text-3); }
 .search-field input::-webkit-search-cancel-button, .search-field input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-.search-clear { width: 22px; height: 22px; border-radius: 50%; background: var(--text-3); color: var(--bg); display: grid; place-items: center; }
+.search-clear { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--text-3); color: var(--bg); display: grid; place-items: center; }
 .search-clear svg { width: 13px; height: 13px; stroke-width: 3; }
 
 /* ---------- Chips ---------- */
@@ -120,7 +120,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .chip .count { color: var(--text-3); font-weight: 600; font-size: .8rem; }
 .chip.active { background: var(--text); color: var(--bg); box-shadow: none; }
 .chip.active .count { color: var(--bg); opacity: .6; }
-.chip.small { height: 30px; font-size: .82rem; padding: 0 11px; }
+.chip.small { height: 34px; font-size: .82rem; padding: 0 11px; }
 .chips.seg .chip.active { background: var(--accent); color: #fff; }
 
 /* ---------- Sections ---------- */
@@ -890,3 +890,11 @@ html.standalone #build-tag { display: none; }
 @media (max-width: 899px) { .tab[data-tab="settings"] { display: none; } }
 .top-right { display: inline-flex; align-items: center; gap: 8px; }
 .top-gear { font-size: 18px; }
+
+/* v1.31.1 QA fixes */
+.settings-head { display: flex; align-items: center; gap: 10px; }
+.settings-head .settings-back { margin-top: 8px; }
+@media (min-width: 900px) { .settings-back { display: none; } }
+html:has(#pages-root > .page) #build-tag { display: none; }
+.stat { padding: 12px 6px; }
+.stat span { display: block; line-height: 1.2; font-size: .72rem; }
