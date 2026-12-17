@@ -2,7 +2,7 @@
 // Runs on Supabase (Edge Function). Needs the secret ANTHROPIC_API_KEY. Only signed-in users, with a total limit each.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const MODEL = 'claude-haiku-4-5-20251001';
+const MODEL = 'claude-sonnet-5-5';   // better Bulgarian than Haiku 4.5; ~2-3 cents per recipe
 const LIMIT = 20; // AI recipes per user, in total (the admin has no limit)
 const MAX_CHARS = 24000;
 const CORS = {
@@ -16,6 +16,7 @@ const json = (body: unknown, status = 200) =>
 const SYSTEM = `You turn text copied from a web page, message or document into a clean recipe. Reply with ONE JSON object and nothing else.
 The source can be text and/or photos or screenshots of a recipe (read all the text in them, in order). It may contain page junk (menus, icons such as "book icon", dates, comment counts, share buttons, ads, related links, "bon appetit" lines). Ignore all of it.
 Never invent ingredients or steps that are not in the text.
+Write correct, natural Bulgarian: proper spelling and grammar, the words Bulgarian home cooks actually use (e.g. "брашно", "олио", "сметана", "запържете"), never transliterated or calqued English words, and keep the same form of address ("вие" form, e.g. "Нарежете", "Добавете") through all steps. If the source is already in Bulgarian, keep its wording and fix only obvious typos.
 ALWAYS write the whole result in Bulgarian: if the source is in another language, translate the title, ingredients, steps and notes naturally into Bulgarian (cooking terms as Bulgarian cooks say them). Convert oz, lb, °F and fl oz to metric (гр, кг, мл, °C); cups and spoons can stay as ч.ч., с.л., ч.л.
 JSON fields:
 - "title": short recipe name, no emojis, no site name.
@@ -199,8 +200,10 @@ Deno.serve(async req => {
 
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 4000, system: SYSTEM, messages: [{ role: 'user', content: [
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+      // thinking is adaptive (on by default for this model); medium effort is enough for tidying a recipe.
+      // fallbacks: if the model declines a request for safety reasons, the API retries it on a suitable model by itself.
+      body: JSON.stringify({ model: MODEL, max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default', system: SYSTEM, messages: [{ role: 'user', content: [
         ...images.map((i: { media_type: string; data: string }) => ({ type: 'image', source: { type: 'base64', media_type: i.media_type, data: i.data } })),
         { type: 'text', text: text || 'The recipe is in the image(s).' },
       ] }] }),
@@ -211,7 +214,9 @@ Deno.serve(async req => {
       return json({ error: 'ai_failed', status: r.status, detail: why }, 502);
     }
     const out = await r.json();
-    const raw: string = out?.content?.[0]?.text || '';
+    if (out?.stop_reason === 'refusal') return json({ error: 'no_recipe', detail: 'refused' }, 422);
+    // the answer can start with a (hidden) thinking block: take the text blocks only
+    const raw: string = (out?.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('\n');
     const m = raw.replace(/```(?:json)?/gi, '').match(/\{[\s\S]*\}/);
     if (!m) {
       console.error('no json in answer', raw.slice(0, 300));
