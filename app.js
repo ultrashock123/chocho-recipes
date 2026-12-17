@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.32.0';
-const APP_BUILT = '17.12.2026 09:52';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.33.0';
+const APP_BUILT = '17.12.2026 09:54';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -145,7 +145,7 @@ const I18N = {
     admin_privacy_note: 'Имейлите се виждат само от теб като администратор и никога от другите потребители.',
     chat_login: 'Влез в профила си, за да ползваш „Общност“ — чат, приятели и покани.', tab_chat: 'Общност', social_title: 'Общност', social_sub: 'Чат, приятели и покани', soc_chat: 'Чат', soc_friends: 'Приятели', soc_invite: 'Покани', invite_stat_sent: 'изпратени покани', invite_stat_joined: 'присъединили се', chat_title: 'Съобщения', chat_sub: 'Чат с приятели', chat_new: 'Ново', chat_empty: 'Още няма разговори',
     chat_empty_sub: 'Добави приятели и им пиши — можеш да тагваш рецепти в съобщенията.', chat_you: 'Ти', chat_someone: 'Някой',
-    chat_recipe_missing: 'Рецептата не е достъпна за теб', chat_recipe_default: 'Виж тази рецепта', chat_back: 'Назад', chat_tag: 'Тагни рецепта',
+    chat_recipe_missing: 'Рецептата не е достъпна за теб', chat_recipe_default: 'Виж тази рецепта', chat_back: 'Назад', link_login: 'Влез, за да видиш тази рецепта, после отвори линка пак.', link_noaccess: 'Тази рецепта не е достъпна за теб (лична е или е изтрита).', chat_tag: 'Тагни рецепта',
     chat_ph: 'Напиши съобщение…', chat_send: 'Изпрати', chat_say_hi: 'Поздрави приятеля си 👋', chat_pick_recipe: 'Избери рецепта',
     chat_new_hint: 'Избери приятел или потърси по име. Ако го няма в приятелите, ще го добавим автоматично.', chat_msg: 'Съобщение', chat_delete: 'Изтрий съобщението',
     chat_need_friend: 'Първо добави човека в приятели', chat_send_err: 'Съобщението не се изпрати. Опитай пак.',
@@ -293,7 +293,7 @@ const I18N = {
     admin_privacy_note: 'Emails are visible only to you as the admin and never to other users.',
     chat_login: 'Sign in to use Social — chat, friends and invites.', tab_chat: 'Social', social_title: 'Social', social_sub: 'Chat, friends and invites', soc_chat: 'Chat', soc_friends: 'Friends', soc_invite: 'Invite', invite_stat_sent: 'invites sent', invite_stat_joined: 'joined', chat_title: 'Messages', chat_sub: 'Chat with friends', chat_new: 'New', chat_empty: 'No conversations yet',
     chat_empty_sub: 'Add friends and write to them — you can tag recipes in your messages.', chat_you: 'You', chat_someone: 'Someone',
-    chat_recipe_missing: 'This recipe is not available to you', chat_recipe_default: 'Look at this recipe', chat_back: 'Back', chat_tag: 'Tag a recipe',
+    chat_recipe_missing: 'This recipe is not available to you', chat_recipe_default: 'Look at this recipe', chat_back: 'Back', link_login: 'Sign in to see this recipe, then open the link again.', link_noaccess: 'This recipe is not available to you (it is private or was deleted).', chat_tag: 'Tag a recipe',
     chat_ph: 'Write a message…', chat_send: 'Send', chat_say_hi: 'Say hi to your friend 👋', chat_pick_recipe: 'Pick a recipe',
     chat_new_hint: 'Pick a friend or search by name. If they are not in your friends yet, we will add them.', chat_msg: 'Message', chat_delete: 'Delete message',
     chat_need_friend: 'Add the person as a friend first', chat_send_err: 'The message was not sent. Try again.',
@@ -1295,6 +1295,20 @@ function recipeText(r) {
     (r.links || []).map(l => l.url).join('\n')].filter(x => x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/* ----- Links to one recipe: https://rifayumami.online/#r=<id> ----- */
+function recipeLink(r) { return location.origin + location.pathname + '#r=' + encodeURIComponent(r.id); }
+function openFromHash() {
+  const m = location.hash.match(/^#r=([^&]+)/);
+  if (!m) return false;
+  const id = decodeURIComponent(m[1]);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  while (state.pages.length) popPage();
+  if (state.recipes.some(x => x.id === id)) { openRecipe(id); return true; }
+  if (auth.mode !== 'user') { toast(t('link_login'), 6000); openAuth({ view: 'signin', dismissible: true }); }
+  else toast(t('link_noaccess'), 6000);
+  return true;
+}
+
 /* ----- Editor ----- */
 function editorHTML(d, isNew) {
   return `<div class="navbar">
@@ -2236,7 +2250,7 @@ function bindEvents() {
         break;
       }
       case 'share': {
-        const text = recipeText(r);
+        const text = recipeText(r) + '\n\n🔗 ' + recipeLink(r);   // the link opens this recipe straight in the app
         try {
           if (navigator.share) await navigator.share({ title: r.title, text });
           else { await navigator.clipboard.writeText(text); toast('📋 ✓'); }
@@ -2785,11 +2799,13 @@ async function promptLogin() {
     return;
   }
   renderTab();
+  const deepLink = openFromHash();   // opened from a shared recipe link
+  window.addEventListener('hashchange', openFromHash);
   // First visit (or after signing out): ask to sign in. "Continue as guest" is remembered.
   loadInviteInfo();
   setTimeout(askStartMode, 1500);
   setTimeout(maybeShowInstall, 4000);
-  if (auth.mode === 'guest' && (!guestChosen() || pendingInvite())) openAuth({ view: pendingInvite() ? 'signup' : 'signin', dismissible: !!guestChosen() && !pendingInvite() });
+  if (!deepLink && auth.mode === 'guest' && (!guestChosen() || pendingInvite())) openAuth({ view: pendingInvite() ? 'signup' : 'signin', dismissible: !!guestChosen() && !pendingInvite() });
   // Pick up recipes other people published while the app was in the background.
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', async () => {
