@@ -1,13 +1,13 @@
 /* Offline support: app shell is precached, recipe photos are cached on first use
    and warmed in the background after install. */
-const VERSION = 'v1.29.0';
+const VERSION = 'v1.29.1';
 const SHELL = `shell-${VERSION}`;
 const IMAGES = 'images-v1';
 const SHELL_FILES = ['./', 'index.html', 'styles.css', 'app.js', 'cloud.js', 'smartparse.js', 'brew.js', 'chat.js', 'invite.js', 'admin.js', 'safety.js', 'install.js', 'config.js', 'recipes.json', 'beer-recipes.txt', 'brewui.js', 'manifest.webmanifest',
   'icons/logo.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -43,7 +43,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   // App shell: network first (so updates arrive), fall back to cache offline.
-  e.respondWith(fetch(e.request).then(res => {
+  // cache 'no-cache' asks the server every time (a quick 304 when unchanged) instead of reusing the browser's copy for up to 10 minutes.
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(res => {
     if (res.ok) caches.open(SHELL).then(c => c.put(e.request, res.clone()));
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
