@@ -551,11 +551,15 @@ input[type=range] { flex: 1; accent-color: var(--accent); }
   .action-sheet { left: 50%; right: auto; width: 460px; translate: -50% 0; }
   #toast { left: 50%; }
 }
-/* Thin scrollbars for the scrolling chip rows on a computer */
-@media (hover: hover) and (pointer: fine) {
-  .chips, .rail { scrollbar-width: thin; padding-bottom: 8px; }
-  .chips::-webkit-scrollbar, .rail::-webkit-scrollbar { display: block; height: 6px; }
-  .chips::-webkit-scrollbar-thumb, .rail::-webkit-scrollbar-thumb { background: var(--fill-strong); border-radius: 3px; }
+/* Computer: one line of chips / cards with a "Show more" button (see collapseRows in app.js), no sideways scrolling */
+@media (min-width: 900px) {
+  .view .chips { flex-wrap: wrap; overflow: hidden; max-height: 46px; margin: 0; padding: 4px 0 6px; }
+  .view .chips.open { max-height: none; }
+  .view .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); grid-template-rows: auto; grid-auto-rows: 0; column-gap: 20px; row-gap: 0;
+    overflow: hidden; margin: 0; padding: 4px 0 8px; }
+  .view .rail.open { grid-auto-rows: auto; row-gap: 20px; }
+  .view .rail .card { width: auto; max-width: none; }
+  .more-toggle { display: block; margin: -4px 0 6px auto; padding: 6px 4px; color: var(--accent); font-weight: 700; font-size: .9rem; cursor: pointer; }
 }
 
 /* ---------- Authors & sharing ---------- */

@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.33.0';
-const APP_BUILT = '17.12.2026 09:54';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.34.0';
+const APP_BUILT = '17.12.2026 09:56';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -45,7 +45,7 @@ const I18N = {
     tried_rail: 'Изпробвани рецепти', recent_rail: 'Последно добавени', all_recipes: 'Всички рецепти',
     results: n => `${n} ${n === 1 ? 'рецепта' : 'рецепти'}`, recipes_n: n => `${n} ${n === 1 ? 'рецепта' : 'рецепти'}`,
     no_results: 'Нищо не намерих', no_results_sub: 'Опитай с друга дума или махни филтрите.',
-    clear_filters: 'Изчисти филтрите', see_all: 'Виж всички',
+    clear_filters: 'Изчисти филтрите', see_all: 'Виж всички', show_more: 'Покажи още', show_less: 'Покажи по-малко',
     fav_title: 'Любими', fav_empty: 'Още нямаш любими', fav_empty_sub: 'Натисни ♥ на рецепта, за да я запазиш тук.',
     cat_title: 'Категории', collections: 'Колекции', start_mode: 'Ползвам приложението най-вече за', start_mode_hint: 'Така се отваря приложението всеки път. Можеш да превключваш по всяко време отгоре.', mode_cook: '🍳 Готвене', mode_brew: '🍺 Варене',
     ingredients: 'Продукти', method: 'Приготвяне', notes: 'Бележки', links: 'Линкове и видео',
@@ -193,7 +193,7 @@ const I18N = {
     tried_rail: 'Tried & tested', recent_rail: 'Recently added', all_recipes: 'All recipes',
     results: n => `${n} recipe${n === 1 ? '' : 's'}`, recipes_n: n => `${n} recipe${n === 1 ? '' : 's'}`,
     no_results: 'Nothing found', no_results_sub: 'Try another word or clear the filters.',
-    clear_filters: 'Clear filters', see_all: 'See all',
+    clear_filters: 'Clear filters', see_all: 'See all', show_more: 'Show more', show_less: 'Show less',
     fav_title: 'Favorites', fav_empty: 'No favorites yet', fav_empty_sub: 'Tap ♥ on a recipe to keep it here.',
     cat_title: 'Categories', collections: 'Collections', start_mode: 'I mainly use the app for', start_mode_hint: 'This is what opens each time. You can switch at any time at the top.', mode_cook: '🍳 Cooking', mode_brew: '🍺 Brewing',
     ingredients: 'Ingredients', method: 'Method', notes: 'Notes', links: 'Links & video',
@@ -820,7 +820,31 @@ function renderTab() {
   else if (state.tab === 'chat') root.innerHTML = chatView();
   else root.innerHTML = settingsView();
   hydratePhotos(root);
+  collapseRows(root);
 }
+
+// Computer: chip rows and recipe rails show one line, with a "Show more" button instead of a sideways scrollbar.
+const DESKTOP_MQ = matchMedia('(min-width: 900px)');
+const openRows = new Set();   // rows the person expanded stay expanded when the screen redraws
+function collapseRows(root = document) {
+  root.querySelectorAll('.more-toggle').forEach(b => b.remove());
+  if (!DESKTOP_MQ.matches) return;
+  root.querySelectorAll('.rail, .chips').forEach((el, i) => {
+    if (el.closest('.page, .sheet, .action-sheet')) return;
+    const key = state.tab + ':' + i;
+    if (openRows.has(key)) el.classList.add('open');
+    const rail = el.classList.contains('rail');
+    const over = rail ? el.children.length > getComputedStyle(el).gridTemplateColumns.split(' ').length : el.scrollHeight > el.clientHeight + 4;
+    if (!over && !el.classList.contains('open')) return;
+    const b = document.createElement('button');
+    b.className = 'more-toggle';
+    const label = () => { b.textContent = el.classList.contains('open') ? t('show_less') + ' ▴' : t('show_more') + ' ▾'; };
+    label();
+    b.onclick = () => { const on = el.classList.toggle('open'); on ? openRows.add(key) : openRows.delete(key); label(); };
+    el.after(b);
+  });
+}
+let collapseT; window.addEventListener('resize', () => { clearTimeout(collapseT); collapseT = setTimeout(() => collapseRows($('#tabs-root')), 200); });
 
 function filtered() {
   let list = state.recipes;
