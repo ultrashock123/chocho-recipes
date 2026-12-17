@@ -1,8 +1,8 @@
 /* Rifay Umami — recipe book (PWA, no build step). */
 'use strict';
 
-const APP_VERSION = '1.31.1';
-const APP_BUILT = '17.12.2026 09:30';   // updated with every release: shown top right so a new version is easy to recognise
+const APP_VERSION = '1.32.0';
+const APP_BUILT = '17.12.2026 09:52';   // updated with every release: shown top right so a new version is easy to recognise
 const SITE_AUTHOR = 'Chocho Rifay'; // author of the original recipes (recipes.json)
 // Fields of a recipe that are stored (locally or in the cloud). Favorite/tried live in per-user "states".
 const RECIPE_FIELDS = ['title', 'collection', 'categories', 'source', 'ingredients', 'steps', 'notes', 'links', 'images', 'time', 'servings', 'kind', 'beer'];
@@ -1828,10 +1828,14 @@ function openContact() {
 function openPasteImport(ai = false) {
   const el = pushPage(`<div class="navbar">
       <button class="nav-btn" data-action="back">${esc(t('cancel'))}</button>
-      <h1>${ai ? esc(t('add_ai')) : '📋 ' + esc(t('paste_title'))}</h1>${ai ? `<button class="nav-btn strong" id="paste-ai" style="white-space:nowrap">${esc(t('paste_ai'))}</button>` : '<span style="width:60px"></span>'}
+      <h1>${ai ? esc(t('add_ai')) : '📋 ' + esc(t('paste_title'))}</h1><span style="width:60px"></span>
     </div>
     <div class="form">
-      <div class="group" style="margin-top:12px"><textarea class="field" id="paste-text" rows="12" placeholder="${esc(ai ? t('paste_ai_intro') : t('paste_ph'))}" style="min-height:300px"></textarea></div>
+      <div class="group" style="margin-top:12px"><textarea class="field" id="paste-text" rows="12" placeholder="${esc(ai ? t('paste_ai_intro') : t('paste_ph'))}" style="min-height:220px"></textarea></div>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <button class="btn" id="paste-clip">📋 ${esc(t('paste_from_clip'))}</button>
+        ${ai ? `<button class="btn primary ai-go" id="paste-ai">${esc(t('paste_ai'))}</button>` : `<button class="btn primary ai-go" id="paste-go">⚙️ ${esc(t('paste_go'))}</button>`}
+      </div>
       ${ai ? '' : `<p class="hint" style="margin:8px 4px 0">${esc(t('paste_hint'))}</p>`}
       ${ai ? `<div class="group-label">${esc(t('paste_ai_photos'))}</div>
       <div class="group"><div id="ai-photos"></div>
@@ -1840,10 +1844,6 @@ function openPasteImport(ai = false) {
           <button class="btn" data-ai-photo="gallery">${I.image} ${esc(t('gallery'))}</button>
         </div>
         <p class="hint" style="margin:10px 4px 0">${esc(t('paste_ai_photos_hint'))}</p></div>` : ''}
-      <div style="display:grid;gap:10px;margin-top:16px">
-        <button class="btn" id="paste-clip">📋 ${esc(t('paste_from_clip'))}</button>
-        ${ai ? '' : `<button class="btn primary ai-go" id="paste-go">⚙️ ${esc(t('paste_go'))}</button>`}
-      </div>
       <p class="hint" style="margin-top:12px" id="paste-note">${esc(ai ? t('paste_ai_hint') : t('paste_free'))}</p>
     </div>`, { modal: true });
   const box = $('#paste-text', el);
